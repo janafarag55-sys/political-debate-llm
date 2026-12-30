@@ -61,6 +61,7 @@ Groq's free tier has usage limits and model availability can change. Run `python
 ## How it works
 
 - `system_prompt()` assigns each model its role, country, optional topic, and evidence rules.
+- The country typed by the user is also sent to both models in the user prompt.
 - The app alternates government and opposition messages for the selected number of rounds.
 - The slider and application logic both cap the debate at 10 rounds.
 - Gradio streams each new message into the chat interface.

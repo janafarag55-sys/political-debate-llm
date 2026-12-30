@@ -49,19 +49,19 @@ def system_prompt(role: str, country: str, topic: str) -> str:
     return f"{identity}{focus}\nYou are in a live political debate.\n{RULES}"
 
 
-def ask_llm(client: Groq, model: str, system: str,
+def ask_llm(client: Groq, model: str, system: str, country: str,
             transcript: list[tuple[str, str]], role: str) -> str:
-    messages = [{"role": "system", "content": system}]
+    messages = [
+        {"role": "system", "content": system},
+        # USER PROMPT: the country typed by the user is given here,
+        # so both models receive it in the user prompt.
+        {"role": "user", "content": f"The country is {country}. Debate as your role. Start with "
+                                    "your main argument and support it with evidence."},
+    ]
     for speaker, content in transcript:
         messages.append({
             "role": "assistant" if speaker == role else "user",
             "content": content,
-        })
-
-    if not transcript:
-        messages.append({
-            "role": "user",
-            "content": "Give your opening statement. State the main argument and support it with evidence.",
         })
 
     response = client.chat.completions.create(
@@ -99,7 +99,7 @@ def run_debate(country: str, topic: str, rounds: int):
             ("opposition", OPP_MODEL, opp_system),
         ):
             try:
-                answer = ask_llm(client, model, system, transcript, role)
+                answer = ask_llm(client, model, system, country, transcript, role)
             except Exception as exc:
                 # Do not expose the API key in the UI; provider errors are shown for troubleshooting.
                 message = str(exc).replace(api_key, "[REDACTED]")
